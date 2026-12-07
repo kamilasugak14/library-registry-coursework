@@ -1,0 +1,41 @@
+{
+  "name": "@registry/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API інтернет-реєстру програмних бібліотек (Node.js + Express + Sequelize)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon --watch src --watch ../shared/src src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "cross-env NODE_ENV=test NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest",
+    "test:coverage": "cross-env NODE_ENV=test NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest --coverage"
+  },
+  "dependencies": {
+    "@registry/shared": "1.0.0",
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.5",
+    "dotenv": "16.4.7",
+    "express": "4.21.2",
+    "express-rate-limit": "7.4.1",
+    "helmet": "8.0.0",
+    "joi": "17.13.3",
+    "jsonwebtoken": "9.0.2",
+    "nodemailer": "6.9.16",
+    "pg": "8.13.1",
+    "pg-hstore": "2.3.4",
+    "sequelize": "6.37.5",
+    "swagger-ui-express": "5.0.1",
+    "winston": "3.17.0"
+  },
+  "optionalDependencies": {
+    "sqlite3": "5.1.7"
+  },
+  "devDependencies": {
+    "@jest/globals": "29.7.0",
+    "jest": "29.7.0",
+    "nodemon": "3.1.9",
+    "supertest": "7.1.4"
+  }
+}

@@ -1,0 +1,59 @@
+# Development-конфігурація: PostgreSQL + сервер з автоперезапуском (nodemon) + Vite з гарячим
+# перезавантаженням. Вихідний код монтується в контейнери, тож зміни застосовуються одразу.
+# Запуск:  docker compose -f docker-compose.dev.yml up
+name: library-registry-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: library_registry
+      POSTGRES_USER: registry
+      POSTGRES_PASSWORD: registry
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U registry -d library_registry']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run seed && npm run dev:server"
+    environment:
+      NODE_ENV: development
+      DB_DIALECT: postgres
+      DB_HOST: db
+      JWT_SECRET: dev-only-secret-change-me
+      GITHUB_VERIFY: 'false'
+      CLIENT_URL: http://localhost:5173
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      # Залежності встановлюються всередині контейнера (бінарні модулі під Linux)
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  client:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev:client -- --host 0.0.0.0"
+    environment:
+      VITE_API_PROXY: http://server:3000
+    ports:
+      - '5173:5173'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - server
+
+volumes:
+  pgdata-dev:

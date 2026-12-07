@@ -1,0 +1,14 @@
+{
+  "name": "@registry/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Спільні константи та правила валідації для серверної і клієнтської частин",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec tests/"
+  }
+}

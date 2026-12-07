@@ -1,0 +1,65 @@
+# Безперервна інтеграція: перевірка стилю, тести з покриттям, збірка клієнта,
+# прогін серверних тестів на PostgreSQL 16 та збірка Docker-образів.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Lint, тести, збірка
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run build
+
+  test-postgres:
+    name: Серверні тести на PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: registry_test
+          POSTGRES_USER: registry
+          POSTGRES_PASSWORD: registry
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U registry"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_DIALECT: postgres
+      DB_HOST: localhost
+      DB_NAME: registry_test
+      DB_USER: registry
+      DB_PASSWORD: registry
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # Усі тестові файли працюють з однією БД, тому виконуються послідовно
+      - run: npm run test -w server -- --runInBand
+
+  docker:
+    name: Збірка Docker-образів
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose build

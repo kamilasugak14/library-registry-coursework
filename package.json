@@ -1,0 +1,39 @@
+{
+  "name": "library-registry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Інтернет-реєстр програмних бібліотек: каталогізація, пошук, порівняння та модерація бібліотек",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "seed": "npm run seed -w server",
+    "mail:check": "node server/scripts/mail-check.js",
+    "demo:seed": "cross-env DB_DIALECT=sqlite DB_STORAGE=./data/demo.sqlite npm run seed -w server -- --reset",
+    "demo:server": "cross-env DB_DIALECT=sqlite DB_STORAGE=./data/demo.sqlite GITHUB_VERIFY=false npm run start -w server",
+    "lint": "eslint shared server client --ext .js,.jsx",
+    "format": "prettier --write \"**/*.{js,jsx,json,md,css}\"",
+    "test": "npm run test -w shared && npm run test -w server && npm run test -w client",
+    "test:coverage": "npm run test -w shared && npm run test:coverage -w server && npm run test:coverage -w client",
+    "build": "npm run build -w client"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "cross-env": "7.0.3",
+    "eslint": "8.57.1",
+    "eslint-config-airbnb": "19.0.4",
+    "eslint-config-airbnb-base": "15.0.0",
+    "eslint-config-prettier": "9.1.0",
+    "eslint-plugin-import": "2.31.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react": "7.37.2",
+    "eslint-plugin-react-hooks": "4.6.2",
+    "prettier": "3.3.3"
+  }
+}

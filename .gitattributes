@@ -1,0 +1,5 @@
+# Усі текстові файли зберігаються із закінченнями рядків LF
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.sqlite binary
